@@ -1,28 +1,33 @@
 from src.extract import extract_csv
 from src.transform import clean_sales_data
+from src.load import DatabaseLoader
 
 INPUT_PATH = "data/input/ventes_novembre.csv"
-CLEAN_PATH = "data/output/ventes_propres.csv"
 ERROR_PATH = "data/logs/anomalies.csv"
+DB_URL = "sqlite:///data/autoledger.db"
 
-def main() -> None:
-    print("=== Démarrage du pipeline AutoLedger-ETL (Jour 1) ===")
+def main() -> None :
+    print("=== DÉMARRAGE DU PIPELINE AUTOLEDGER-ETL (JOUR 2) ===")
     
-    # 1. Extraction
+    # 1. EXTRACT : Lecture des données brutes
     df_brut = extract_csv(INPUT_PATH)
-    print(f"[EXTRACT] Lignes brutes lues : {len(df_brut)}")
+    print(f"[1/4] Lignes brutes lues : {len(df_brut)}")
     
-    # 2. Transformation
+    # 2. TRANSFORM : Nettoyage et séparation des anomalies
     df_propre, df_anomalies = clean_sales_data(df_brut)
-    
-    # 3. Export des résultats
-    df_propre.to_csv(CLEAN_PATH, index=False)
     df_anomalies.to_csv(ERROR_PATH, index=False)
-    print(f"[TRANSFORM] Ventes valides sauvegardées : {len(df_propre)} -> {CLEAN_PATH}")
-    print(f"[AUDIT] Anomalies isolées : {len(df_anomalies)} -> {ERROR_PATH}")
+    print(f"[2/4] Lignes valides : {len(df_propre)} | Anomalies isolées : {len(df_anomalies)}")
     
-    print("\n--- Aperçu des données propres ---")
-    print(df_propre.to_string(index=False))
-
+    # 3. LOAD : Initialisation de la base et chargement sécurisé
+    loader = DatabaseLoader(db_url=DB_URL)
+    loader.init_database()
+    nb_ajouts = loader.load_sales(df_propre)
+    print(f"[3/4] Nouvelles ventes insérées en base SQL : {nb_ajouts}")
+    
+    # 4. ANALYSE : Lecture du bilan consolidé depuis SQL
+    print("\n[4/4] === BILAN CHIFFRE D'AFFAIRES PAR CLIENT (DEPUIS SQL) ===")
+    df_bilan = loader.get_summary_by_client()
+    print(df_bilan.to_string(index=False))
+    
 if __name__ == "__main__":
-    main()
+ main()
