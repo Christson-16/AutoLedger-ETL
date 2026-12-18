@@ -1,4 +1,4 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 .env
 *.db
@@ -8,4 +8,6 @@ venv/
 *.sqlite
 *.sqlite3
 *.log
-data/
+data/*
+!data/input/
+!data/input/ventes_novembre.csv
