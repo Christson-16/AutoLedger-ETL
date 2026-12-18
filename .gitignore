@@ -4,3 +4,8 @@
 *.db
 data/output/*
 data/logs/*
+venv/
+*.sqlite
+*.sqlite3
+*.log
+data/

@@ -7,27 +7,27 @@ ERROR_PATH = "data/logs/anomalies.csv"
 DB_URL = "sqlite:///data/autoledger.db"
 
 def main() -> None :
-    print("=== DÉMARRAGE DU PIPELINE AUTOLEDGER-ETL (JOUR 2) ===")
+    print("=== DÉMARRAGE DU PIPELINE AUTOLEDGER-ETL ===")
     
     # 1. EXTRACT : Lecture des données brutes
     df_brut = extract_csv(INPUT_PATH)
-    print(f"[1/4] Lignes brutes lues : {len(df_brut)}")
-    
+    print(f"Lignes brutes lues : {len(df_brut)}")
+    print("Dimension : ", df_brut.shape)
     # 2. TRANSFORM : Nettoyage et séparation des anomalies
     df_propre, df_anomalies = clean_sales_data(df_brut)
     df_anomalies.to_csv(ERROR_PATH, index=False)
-    print(f"[2/4] Lignes valides : {len(df_propre)} | Anomalies isolées : {len(df_anomalies)}")
+    print(f"Lignes valides : {len(df_propre)} | Anomalies isolées : {len(df_anomalies)}")
     
     # 3. LOAD : Initialisation de la base et chargement sécurisé
     loader = DatabaseLoader(db_url=DB_URL)
     loader.init_database()
     nb_ajouts = loader.load_sales(df_propre)
-    print(f"[3/4] Nouvelles ventes insérées en base SQL : {nb_ajouts}")
+    print(f"Nouvelles ventes insérées en base SQL : {nb_ajouts}")
     
     # 4. ANALYSE : Lecture du bilan consolidé depuis SQL
-    print("\n[4/4] === BILAN CHIFFRE D'AFFAIRES PAR CLIENT (DEPUIS SQL) ===")
+    print("\n=== BILAN CHIFFRE D'AFFAIRES PAR CLIENT (DEPUIS SQL) ===")
     df_bilan = loader.get_summary_by_client()
     print(df_bilan.to_string(index=False))
-    
+   
 if __name__ == "__main__":
  main()
