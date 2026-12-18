@@ -1,4 +1,4 @@
-from src.extract import extract_csv
+﻿from src.extract import extract_csv
 from src.transform import clean_sales_data
 from src.load import DatabaseLoader
 
@@ -15,6 +15,8 @@ def main() -> None :
     print("Dimension : ", df_brut.shape)
     # 2. TRANSFORM : Nettoyage et séparation des anomalies
     df_propre, df_anomalies = clean_sales_data(df_brut)
+    import os
+    os.makedirs(os.path.dirname(ERROR_PATH) or '.', exist_ok=True)
     df_anomalies.to_csv(ERROR_PATH, index=False)
     print(f"Lignes valides : {len(df_propre)} | Anomalies isolées : {len(df_anomalies)}")
     
